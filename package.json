@@ -410,7 +410,8 @@
     "type-fest": "^6.0.0",
     "uplot": "1.6.32",
     "vis-data": "^8.0.0",
-    "vis-network": "10.1.5"
+    "vis-network": "10.1.5",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "engines": {
     "node": ">= 22 <27"
