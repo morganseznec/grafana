@@ -25,6 +25,9 @@ type Service interface {
 	// GetUserTeamMembershipsByUID is uncached and never falls back from the k8s path to legacy SQL.
 	GetUserTeamMembershipsByUID(ctx context.Context, query *GetUserTeamMembershipsByUIDQuery) ([]UserTeamMembership, error)
 	GetTeamMembers(ctx context.Context, query *GetTeamMembersQuery) ([]*TeamMemberDTO, error)
+	AddTeamMember(ctx context.Context, orgID, teamID, userID int64, isExternal bool, permission PermissionType) error
+	RemoveTeamMember(ctx context.Context, cmd *RemoveTeamMemberCommand) error
+	SetTeamMemberExternal(ctx context.Context, orgID, teamID, userID int64, isExternal bool) error
 }
 
 func UIDToIDHandler(teamService Service) func(ctx context.Context, orgID int64, resourceID string) (string, error) {
