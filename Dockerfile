@@ -13,7 +13,9 @@ ARG JS_SRC=js-builder
 
 # Dependabot cannot update dependencies listed in ARGs
 # By using FROM instructions we can delegate dependency updates to dependabot
-FROM alpine:3.24.4 AS alpine-base
+# UBIQ: pin by digest so each rebuild starts from the exact same immutable base,
+# and so a stale cached tag cannot ship a months-old image into prod.
+FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS alpine-base
 FROM ubuntu:24.04 AS ubuntu-base
 FROM golang:1.27.4-alpine AS go-builder-base
 FROM --platform=${JS_PLATFORM} node:26.13.0-alpine3.24 AS js-builder-base
@@ -231,7 +233,15 @@ ENV PATH="/usr/share/grafana/bin:$PATH" \
 
 WORKDIR $GF_PATHS_HOME
 
-RUN apk add --no-cache ca-certificates bubblewrap curl tzdata musl-utils && \
+# UBIQ: pull the latest Alpine package index and upgrade every package already
+# in the base layer before we install anything. The base image is pinned to a
+# known digest for reproducibility, but that digest can be weeks old; without
+# this upgrade step the final image ships whatever openssl, musl and busybox
+# were current the day Alpine cut the tag, which scanners flag loudly. The
+# `apk upgrade` step is cheap (seconds) and gives a CVE-clean starting point
+# for the `apk add` below.
+RUN apk upgrade --no-cache && \
+  apk add --no-cache ca-certificates bubblewrap curl tzdata musl-utils && \
   apk info -vv | sort
 
 # glibc support for alpine x86_64 only
